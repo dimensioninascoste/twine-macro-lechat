@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeChat Camera - Esempio</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .passage {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        h1 {
+            color: #333;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>LeChat Camera - Demo</h1>
+    
+    <div class="passage">
+        <h2>Esempio 1: Macro base</h2>
+        <p>Scatta una foto con titolo e commento predefiniti:</p>
+        <div id="demo1"></div>
+        
+        <p><strong>Codice:</strong> <code>&lt;&lt;lechatCamera&gt;&gt;</code></p>
+    </div>
+    
+    <div class="passage">
+        <h2>Esempio 2: Con parametri</h2>
+        <p>Scatta una foto con titolo e commento personalizzati:</p>
+        <div id="demo2"></div>
+        
+        <p><strong>Codice:</strong> <code>&lt;&lt;lechatCamera "Paesaggio" "Foto scattata durante l'avventura"&gt;&gt;</code></p>
+    </div>
+    
+    <div class="passage">
+        <h2>Esempio 3: Verifica stato</h2>
+        <p>Stato attuale della fotocamera: <span id="status"></span></p>
+        <p><strong>Codice:</strong> <code>&lt;&lt;lechatCameraStatus&gt;&gt;</code></p>
+    </div>
+    
+    <div class="passage">
+        <h2>Esempio 4: Pulsante di stop</h2>
+        <p><button onclick="stopCamera()">Ferma Fotocamera</button></p>
+        <p><strong>Codice:</strong> <code>&lt;&lt;lechatCameraStop&gt;&gt;</code></p>
+    </div>
+
+    <!-- Inclusione della macro (in un progetto reale, usa il path corretto) -->
+    <script>
+        // Simulazione di SugarCube Macro.add per demo
+        const Macro = {
+            macros: {},
+            add: function(name, config) {
+                this.macros[name] = config;
+            }
+        };
+        
+        // Simulazione di jQuery per demo
+        const jQuery = $;
+        
+        // Variabili globali per la demo
+        let cameraStream = null;
+        let videoElement = null;
+        let canvasElement = null;
+        
+        // Configurazione (da sostituire con i tuoi valori)
+        const WORDPRESS_CONFIG = {
+            restUrl: 'WORDPRESS_REST_URL',
+            authToken: 'WORDPRESS_AUTH_TOKEN',
+            postId: 'WORDPRESS_POST_ID'
+        };
+        
+        // Funzione per fermare la fotocamera (per il demo)
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                if (videoElement && videoElement[0]) {
+                    videoElement[0].srcObject = null;
+                }
+                cameraStream = null;
+                $('#status').text('SPENTA');
+            }
+        }
+        
+        // Macro lechatCameraStatus
+        Macro.add('lechatCameraStatus', {
+            handler: function() {
+                const status = cameraStream ? 'ATTIVA' : 'SPENTA';
+                this.output.append(status);
+            }
+        });
+        
+        // Macro lechatCameraStop
+        Macro.add('lechatCameraStop', {
+            handler: function() {
+                stopCamera();
+                this.output.append('Fotocamera fermata');
+            }
+        });
+        
+        // Simulazione dell'esecuzione delle macro
+        function runMacro(name, args, outputElement) {
+            if (Macro.macros[name]) {
+                const macro = Macro.macros[name];
+                const context = {
+                    args: args || [],
+                    output: {
+                        empty: () => $(outputElement).empty(),
+                        append: (content) => $(outputElement).append(content),
+                        html: (content) => $(outputElement).html(content)
+                    },
+                    parent: macro,
+                    createCameraUI: macro.createCameraUI,
+                    startCamera: macro.startCamera,
+                    stopCamera: stopCamera,
+                    captureAndUpload: macro.captureAndUpload,
+                    uploadToWordPress: macro.uploadToWordPress
+                };
+                
+                if (macro.handler) {
+                    macro.handler.call(context);
+                }
+            }
+        }
+        
+        // Demo 1: Macro base
+        runMacro('lechatCamera', [], '#demo1');
+        
+        // Demo 2: Con parametri
+        runMacro('lechatCamera', ['Paesaggio', 'Foto scattata durante l\'avventura'], '#demo2');
+        
+        // Demo 3: Stato
+        runMacro('lechatCameraStatus', [], '#status');
+        
+        // Demo 4: Stop (solo il pulsante, l'azione è nel onclick)
+        
+        // Aggiungi CSS per la demo
+        const style = document.createElement('style');
+        style.textContent = `
+            .lechat-camera-container {
+                max-width: 800px;
+                margin: 20px auto;
+            }
+            .lechat-camera-container video {
+                max-height: 480px;
+            }
+            @media (max-width: 768px) {
+                .lechat-camera-container video {
+                    max-height: 320px;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Messaggio di avviso
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            console.warn('⚠️ Attenzione: Per accedere alla fotocamera è necessario HTTPS o localhost');
+            alert('⚠️ Attenzione: Per testare la fotocamera, apri questa pagina su HTTPS o localhost');
+        }
+    </script>
+    
+    <div class="passage">
+        <h2>Note Importanti</h2>
+        <ul>
+            <li><strong>HTTPS richiesto:</strong> La fotocamera funziona solo su HTTPS (o localhost)</li>
+            <li><strong>Configurazione:</strong> Sostituisci i placeholder WORDPRESS_REST_URL, WORDPRESS_AUTH_TOKEN, WORDPRESS_POST_ID</li>
+            <li><strong>Permessi:</strong> Autorizza l'accesso alla fotocamera quando richiesto dal browser</li>
+            <li><strong>Fotocamera spenta:</strong> La fotocamera viene spenta automaticamente dopo lo scatto</li>
+        </ul>
+    </div>
+</body>
+</html>
